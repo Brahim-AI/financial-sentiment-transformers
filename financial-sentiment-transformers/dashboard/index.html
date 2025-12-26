@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinSentiment AI | Real-Time Trading Signals</title>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen active">
+        <div class="loading-content">
+            <div class="loading-icon">🚀</div>
+            <div class="loading-text">Initializing FinSentiment AI...</div>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>⚙️ Settings</h2>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <span class="toggle-icon">⬅️</span>
+            </button>
+        </div>
+
+        <div class="sidebar-content">
+            <!-- Symbols Configuration -->
+            <div class="config-section">
+                <h3>📊 Monitored Symbols</h3>
+                <div class="input-group">
+                    <label for="symbols">Stock Symbols</label>
+                    <input type="text" id="symbols" placeholder="AAPL, TSLA, GOOGL" value="AAPL,TSLA,GOOGL,MSFT,AMZN">
+                    <small>Comma-separated list of symbols</small>
+                </div>
+                <div class="input-group">
+                    <label for="articlesPerSymbol">Articles per Symbol: <span id="articlesValue">3</span></label>
+                    <input type="range" id="articlesPerSymbol" min="1" max="10" value="3">
+                </div>
+            </div>
+
+            <!-- Telegram Status -->
+            <div class="config-section">
+                <h3>📱 Telegram Notifications</h3>
+                <div class="toggle-group">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoTelegram" checked>
+                        <span class="slider"></span>
+                    </label>
+                    <label for="autoTelegram">Auto-send BUY/SELL signals</label>
+                </div>
+                <p class="config-note" style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">
+                    ✅ Telegram credentials loaded from config/.env
+                </p>
+            </div>
+
+            <!-- Refresh Settings -->
+            <div class="config-section">
+                <h3>🔄 Auto-Refresh</h3>
+                <div class="toggle-group">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoRefresh">
+                        <span class="slider"></span>
+                    </label>
+                    <label for="autoRefresh">Enable auto-refresh</label>
+                </div>
+                <div class="input-group">
+                    <label for="refreshInterval">Interval: <span id="intervalValue">5</span> minutes</label>
+                    <input type="range" id="refreshInterval" min="1" max="30" value="5" disabled>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="sidebar-actions">
+                <button class="btn btn-primary" id="saveSettings">
+                    💾 Save Settings
+                </button>
+                <button class="btn btn-secondary" id="resetSettings">
+                    🔄 Reset to Default
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="header-content">
+                <div class="header-title">
+                    <h1>🚀 FinSentiment AI</h1>
+                    <p>Real-Time Financial Sentiment Analysis & Trading Signals</p>
+                </div>
+                <div class="header-status">
+                    <div class="live-indicator">
+                        <span class="live-dot"></span>
+                        LIVE
+                    </div>
+                    <div class="connection-status" id="connectionStatus">
+                        <span class="status-icon">🔌</span>
+                        <span class="status-text">Ready</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Controls -->
+        <div class="controls-bar">
+            <div class="controls-left">
+                <button class="btn-icon" id="toggleSidebar" title="Toggle Settings">
+                    ⚙️
+                </button>
+                <div class="timestamp" id="lastUpdate">
+                    🕒 Never updated
+                </div>
+            </div>
+            <div class="controls-right">
+                <button class="btn btn-refresh" id="refreshBtn">
+                    <span class="refresh-icon">🔄</span>
+                    Refresh Signals
+                </button>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-value" id="totalSignals">0</div>
+                <div class="stat-label">Total Signals</div>
+            </div>
+            <div class="stat-card stat-buy">
+                <div class="stat-icon">📈</div>
+                <div class="stat-value positive" id="buySignals">0</div>
+                <div class="stat-label">Buy Signals</div>
+            </div>
+            <div class="stat-card stat-sell">
+                <div class="stat-icon">📉</div>
+                <div class="stat-value negative" id="sellSignals">0</div>
+                <div class="stat-label">Sell Signals</div>
+            </div>
+            <div class="stat-card stat-hold">
+                <div class="stat-icon">⏸️</div>
+                <div class="stat-value neutral" id="holdSignals">0</div>
+                <div class="stat-label">Hold Signals</div>
+            </div>
+        </div>
+
+        <!-- Telegram Status -->
+        <div class="telegram-banner" id="telegramStatus" style="display: none;">
+            <span class="telegram-icon">📱</span>
+            <span class="telegram-text">Telegram Notifications Active - Signals sent to your Telegram</span>
+        </div>
+
+        <!-- Signals Section -->
+        <section class="signals-section">
+            <div class="section-header">
+                <h2>📡 Live Trading Signals</h2>
+                <span class="badge">Real-Time from Finnhub</span>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">🔑</div>
+                <div class="empty-title">Ready to Start</div>
+                <div class="empty-text">Configure your API key in the settings and click "Refresh Signals" to begin
+                </div>
+            </div>
+
+            <!-- Signals Container -->
+            <div class="signals-container" id="signalsContainer"></div>
+
+            <!-- Loading State -->
+            <div class="loading-signals" id="loadingSignals" style="display: none;">
+                <div class="spinner"></div>
+                <p>Fetching and analyzing signals...</p>
+            </div>
+
+            <!-- Error State -->
+            <div class="error-state" id="errorState" style="display: none;">
+                <div class="error-icon">⚠️</div>
+                <div class="error-title">Error Loading Signals</div>
+                <div class="error-text" id="errorText"></div>
+                <button class="btn btn-primary" onclick="refreshSignals()">Try Again</button>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section" id="chartsSection" style="display: none;">
+            <div class="section-header">
+                <h2>📈 Analytics</h2>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>Sentiment Distribution</h3>
+                    <canvas id="sentimentChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Signal Timeline</h3>
+                    <canvas id="timelineChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+            <p>Built with ❤️ using FinBERT & Finnhub API</p>
+            <p class="disclaimer">⚠️ For educational purposes only. Not financial advice.</p>
+        </footer>
+    </main>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+
+</html>

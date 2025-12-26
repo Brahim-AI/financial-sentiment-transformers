@@ -1,0 +1,14 @@
+streamlit
+pandas
+numpy
+transformers
+torch
+finnhub-python
+matplotlib
+seaborn
+jupyter
+plotly
+yfinance
+scikit-learn
+python-dotenv
+confluent-kafka
